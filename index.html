@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YatraDrishti AI - Tourist Analytics & Smart Crowd Management System</title>
+  <meta name="description" content="AI-powered tourist crowd analytics, time-series forecasting, digital twin site simulation, and smart crowd management system." />
+
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              500: '#0284c7',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+  <!-- Babel Compiler for JSX in Browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Firebase App & Analytics SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyARH0sISd1Vj1Tqyaa5J424MNHnYIoLVbY",
+      authDomain: "sunny-touristers.firebaseapp.com",
+      projectId: "sunny-touristers",
+      storageBucket: "sunny-touristers.firebasestorage.app",
+      messagingSenderId: "918427040357",
+      appId: "1:918427040357:web:07196159499b7c4d40248c",
+      measurementId: "G-CJ3GF5MXNS"
+    };
+
+    window.firebaseApp = initializeApp(firebaseConfig);
+    try {
+      window.firebaseAnalytics = getAnalytics(window.firebaseApp);
+    } catch(e) {}
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 8px 32px 0 rgba(0, 195, 255, 0.15);
+    }
+    .glow-cyan { box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.35); }
+    .glow-emerald { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.35); }
+    .glow-rose { box-shadow: 0 0 25px -5px rgba(244, 63, 94, 0.35); }
+    .high-contrast { filter: contrast(125%) saturate(110%); }
+    .leaflet-container { background: #0f172a !important; font-family: 'Inter', sans-serif !important; border-radius: 1rem; width: 100% !important; height: 100% !important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.8); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Complete i18n Translation Dictionary ---
+    const TRANSLATIONS = {
+      en: {
+        title: "YatraDrishti AI",
+        subtitle: "AI Tourist & Sacred Pilgrimage Analytics",
+        sihBadge: "SIH Ready",
+        touristPortal: "Tourist & Pilgrim Portal",
+        adminPortal: "Admin Portal",
+        govPortal: "Gov / Authority",
+        touristNav: "Tourist Navigation",
+        adminNav: "Admin Command Center",
+        govNav: "Authority Navigation",
+        exploreCrowd: "📍 Places & Sacred Temples",
+        smartRoute: "🧭 Smart Route Planner",
+        nearbyServices: "✨ Nearby & Hospitals",
+        ecoRewards: "🌱 Eco Rewards",
+        digitalTwin: "🛰️ 3D Digital Twin View",
+        computerVision: "📷 Computer Vision CCTV",
+        operationalDash: "📊 Operational Dashboard",
+        liveHeatmap: "🗺️ Live Crowd Heatmap",
+        riskDetector: "🛡️ Stampede & Risk Detector",
+        dynamicPricing: "🏷️ Dynamic Ticket Pricing",
+        digitalTwinControl: "🛰️ Digital Twin Control",
+        stateStats: "🏛️ State Visitor Statistics",
+        mlForecasting: "📈 ML Crowd Forecasting",
+        xaiPanel: "🧠 Explainable AI (XAI) Panel",
+        sustainability: "🌿 Sustainability & CO2",
+        festivalPredictor: "📅 Festival Impact Predictor",
+        liveExplorerTitle: "Live Destination & Sacred Temple Explorer",
+        liveExplorerDesc: "Real-time darshan queue times, crowd density, and off-peak slot booking",
+        liveIotStream: "● Live IoT Sensor Stream",
+        currentWait: "Current Darshan Wait",
+        in30Mins: "Expected in 30 Mins",
+        in1Hour: "Expected in 1 Hour",
+        bookOffPeak: "Book VIP Fast-Pass Slot (-20% Off + 50 Eco Points)",
+        visitorsToday: "Visitors Today",
+        peakWindow: "Peak Window",
+        avgOccupancy: "Avg Occupancy",
+        dailyRevenue: "Daily Revenue",
+        downloadReport: "Download PDF Report",
+        aiAssistant: "🤖 AI Pilgrimage Assistant",
+        highContrast: "High Contrast Mode",
+        sos: "🚨 Emergency SOS",
+        botGreeting: "Namaste! I am your AI Pilgrimage Assistant. Ask about live temple darshan timings, crowd levels, weather, or emergency services!",
+        allCategory: "All Places",
+        templeCategory: "🛕 Major Temples of India",
+        heritageCategory: "🏛️ Heritage & Monuments",
+        coastalCategory: "🌊 City & Coast",
+        tajName: "Taj Mahal",
+        tajCity: "Agra, Uttar Pradesh",
+        gatewayName: "Gateway of India",
+        gatewayCity: "Mumbai, Maharashtra",
+        redfortName: "Red Fort (Lal Qila)",
+        redfortCity: "New Delhi, Delhi",
+        tirupatiName: "Tirumala Tirupati Venkateswara Temple",
+        tirupatiCity: "Tirupati, Andhra Pradesh",
+        kashiName: "Kashi Vishwanath Temple",
+        kashiCity: "Varanasi, Uttar Pradesh",
+        goldenName: "Golden Temple (Harmandir Sahib)",
+        goldenCity: "Amritsar, Punjab",
+        meenakshiName: "Meenakshi Amman Temple",
+        meenakshiCity: "Madurai, Tamil Nadu",
+        puriName: "Shree Jagannath Temple",
+        puriCity: "Puri, Odisha",
+        kedarnathName: "Kedarnath Dham Temple",
+        kedarnathCity: "Kedarnath, Uttarakhand",
+        somnathName: "Somnath Jyotirlinga Temple",
+        somnathCity: "Prabhas Patan, Gujarat",
+        vaishnoName: "Vaishno Devi Temple",
+        vaishnoCity: "Katra, Jammu & Kashmir",
+        siddhivinayakName: "Siddhivinayak Temple",
+        siddhivinayakCity: "Mumbai, Maharashtra",
+        ramanathaswamyName: "Ramanathaswamy Temple",
+        ramanathaswamyCity: "Rameswaram, Tamil Nadu",
+        padmanabhaswamyName: "Shree Padmanabhaswamy Temple",
+        padmanabhaswamyCity: "Thiruvananthapuram, Kerala"
+      },
+      hi: {
+        title: "यात्रादृष्टि एआई",
+        subtitle: "एआई पर्यटक एवं तीर्थ स्थल विश्लेषण",
+        sihBadge: "एसआईएच तैयार",
+        touristPortal: "पर्यटक एवं तीर्थ यात्री पोर्टल",
+        adminPortal: "एडमिन पोर्टल",
+        govPortal: "सरकारी / प्राधिकरण",
+        touristNav: "पर्यटक नेविगेशन",
+        adminNav: "एडमिन कमान केंद्र",
+        govNav: "प्राधिकरण नेविगेशन",
+        exploreCrowd: "📍 गंतव्य और पवित्र मंदिर",
+        smartRoute: "🧭 स्मार्ट मार्ग योजनाकार",
+        nearbyServices: "✨ पास की सेवाएं व अस्पताल",
+        ecoRewards: "🌱 पर्यावरण पुरस्कार",
+        digitalTwin: "🛰️ 3D डिजिटल ट्विन दृश्य",
+        computerVision: "📷 कंप्यूटर विजन सीसीटीवी",
+        operationalDash: "📊 परिचालन डैशबोर्ड",
+        liveHeatmap: "🗺️ लाइव भीड़ हीटमैप",
+        riskDetector: "🛡️ भगदड़ और जोखिम डिटेक्टर",
+        dynamicPricing: "🏷️ डायनेमिक टिकट मूल्य निर्धारण",
+        digitalTwinControl: "🛰️ डिजिटल ट्विन नियंत्रण",
+        stateStats: "🏛️ राज्यवार पर्यटक आंकड़े",
+        mlForecasting: "📈 एमएल भीड़ पूर्वानुमान",
+        xaiPanel: "🧠 व्याख्यायोग्य एआई (XAI) पैनल",
+        sustainability: "🌿 स्थिरता और कार्बन पदचिह्न",
+        festivalPredictor: "📅 त्योहार प्रभाव पूर्वअनुमान",
+        liveExplorerTitle: "लाइव गंतव्य और पवित्र मंदिर एक्सप्लोरर",
+        liveExplorerDesc: "वास्तविक समय दर्शन प्रतीक्षा समय, भीड़ घनत्व और वीआईपी स्लॉट बुकिंग",
+        liveIotStream: "● लाइव आईओटी डेटा स्ट्रीम",
+        currentWait: "वर्तमान दर्शन प्रतीक्षा समय",
+        in30Mins: "30 मिनट में अपेक्षित",
+        in1Hour: "1 घंटे में अपेक्षित",
+        bookOffPeak: "वीआईपी फास्ट-पास टिकट बुक करें (-20% छूट + 50 इको अंक)",
+        visitorsToday: "आज के कुल श्रद्धालु",
+        peakWindow: "उच्चतम भीड़ का समय",
+        avgOccupancy: "औसत उपस्थिति",
+        dailyRevenue: "दैनिक राजस्व",
+        downloadReport: "पीडीएफ रिपोर्ट डाउनलोड करें",
+        aiAssistant: "🤖 एआई तीर्थ सहायक",
+        highContrast: "उच्च कंट्रास्ट मोड",
+        sos: "🚨 आपातकालीन",
+        botGreeting: "नमस्ते! मैं आपका एआई तीर्थ सहायक हूं। भारत के प्रमुख मंदिरों के दर्शन समय, भीड़, मौसम या आपातकालीन सेवाओं के बारे में पूछें!",
+        allCategory: "सभी स्थान",
+        templeCategory: "🛕 भारत के प्रमुख मंदिर",
+        heritageCategory: "🏛️ ऐतिहासिक स्मारक",
+        coastalCategory: "🌊 शहर व तट",
+        tajName: "ताज महल",
+        tajCity: "आगरा, उत्तर प्रदेश",
+        gatewayName: "गेटवे ऑफ इंडिया",
+        gatewayCity: "मुंबई, महाराष्ट्र",
+        redfortName: "लाल किला",
+        redfortCity: "नई दिल्ली, दिल्ली",
+        tirupatiName: "तिरुपति बालाजी मंदिर",
+        tirupatiCity: "तिरुपति, आंध्र प्रदेश",
+        kashiName: "काशी विश्वनाथ मंदिर",
+        kashiCity: "वाराणसी, उत्तर प्रदेश",
+        goldenName: "स्वर्ण मंदिर (हरिमंदिर साहिब)",
+        goldenCity: "अमृतसर, पंजाब",
+        meenakshiName: "मीनाक्षी अम्मन मंदिर",
+        meenakshiCity: "मदुरै, तमिलनाडु",
+        puriName: "श्री जगन्नाथ मंदिर",
+        puriCity: "पुरी, ओडिशा",
+        kedarnathName: "केदारनाथ धाम मंदिर",
+        kedarnathCity: "केदारनाथ, उत्तराखंड",
+        somnathName: "सोमनाथ ज्योतिर्लिंग मंदिर",
+        somnathCity: "प्रभास पाटन, गुजरात",
+        vaishnoName: "वैष्णो देवी मंदिर",
+        vaishnoCity: "कटरा, जम्मू और कश्मीर",
+        siddhivinayakName: "सिद्धिविनायक मंदिर",
+        siddhivinayakCity: "मुंबई, महाराष्ट्र",
+        ramanathaswamyName: "रामनाथस्वामी मंदिर",
+        ramanathaswamyCity: "रामेश्वरम, तमिलनाडु",
+        padmanabhaswamyName: "श्री पद्मनाभस्वामी मंदिर",
+        padmanabhaswamyCity: "तिरुवनंतपुरम, केरल"
+      },
+      te: {
+        title: "యాత్రాదృష్టి AI",
+        subtitle: "AI పర్యాటక మరియు పుణ్యక్షేత్రాల విశ్లేషణ",
+        sihBadge: "SIH సిద్ధం",
+        touristPortal: "పర్యాటక & భక్తుల పోర్టల్",
+        adminPortal: "అడ్మిన్ పోర్టల్",
+        govPortal: "ప్రభుత్వ / అథారిటీ",
+        touristNav: "పర్యాటక నావిగేషన్",
+        adminNav: "అడ్మిన్ కమాండ్ సెంటర్",
+        govNav: "అథారిటీ నావిగేషన్",
+        exploreCrowd: "📍 దర్శనీయ స్థలాలు & పుణ్యక్షేత్రాలు",
+        smartRoute: "🧭 స్మార్ట్ రూట్ ప్లానర్",
+        nearbyServices: "✨ సమీప సేవలు & ఆసుపత్రులు",
+        ecoRewards: "🌱 ఈకో రివార్డులు",
+        digitalTwin: "🛰️ 3D డిజిటల్ ట్విన్ వ్యూ",
+        computerVision: "📷 కంప్యూటర్ విజన్ CCTV",
+        operationalDash: "📊 ఆపరేషనల్ డాష్‌బోర్డ్",
+        liveHeatmap: "🗺️ లైవ్ క్రౌడ్ హీట్‌మ్యాప్",
+        riskDetector: "🛡️ తొక్కిసలాట & ప్రమాద గుర్తింపు",
+        dynamicPricing: "🏷️ డైనమిక్ టికెట్ ధరలు",
+        digitalTwinControl: "🛰️ డిజిటల్ ట్విన్ నియంత్రణ",
+        stateStats: "🏛️ రాష్ట్రాల వారీగా పర్యాటక గణాంకాలు",
+        mlForecasting: "📈 ML క్రౌడ్ ఫోర్‌కాస్టింగ్",
+        xaiPanel: "🧠 వివరణాత్మక AI (XAI) ప్యానెల్",
+        sustainability: "🌿 సుస్థిరత & CO2",
+        festivalPredictor: "📅 పండుగల ప్రభావ అంచనా",
+        liveExplorerTitle: "లైవ్ గమ్యస్థానం & పుణ్యక్షేత్రాల ఎక్స్‌ప్లోరర్",
+        liveExplorerDesc: "రియల్ టైమ్ దర్శనం వేచి ఉండే సమయం, జనసాంద్రత & టికెట్ బుకింగ్",
+        liveIotStream: "● లైవ్ IoT డేటా స్ట్రీమ్",
+        currentWait: "ప్రస్తుత దర్శనం వేచి ఉండే సమయం",
+        in30Mins: "30 నిమిషాల్లో అంచనా",
+        in1Hour: "1 గంటలో అంచనా",
+        bookOffPeak: "VIP దర్శనం టికెట్ బుక్ చేయండి (-20% తగ్గింపు + 50 ఈకో పాయింట్లు)",
+        visitorsToday: "ఈరోజు మొత్తం భక్తులు",
+        peakWindow: "అధిక గుంపు సమయం",
+        avgOccupancy: "సగటు ఆక్యుపెన్సీ",
+        dailyRevenue: "రోజువారీ ఆదాయం",
+        downloadReport: "PDF నివేదిక డౌన్‌లోడ్ చేయండి",
+        aiAssistant: "🤖 AI పుణ్యక్షేత్ర సహాయకుడు",
+        highContrast: "హై కాంట్రాస్ట్ మోడ్",
+        sos: "🚨 అత్యవసర",
+        botGreeting: "నమస్కారం! నేను మీ AI పుణ్యక్షేత్ర సహాయకుడిని. భారత ప్రసిద్ధ ఆలయాల దర్శనం సమయాలు, గుంపు స్థాయిలను అడగండి!",
+        allCategory: "అన్ని ప్రదేశాలు",
+        templeCategory: "🛕 భారతదేశ ముఖ్య దేవాలయాలు",
+        heritageCategory: "🏛️ చారిత్రక కట్టడాలు",
+        coastalCategory: "🌊 నగరాలు & తీరాలు",
+        tajName: "తాజ్ మహల్",
+        tajCity: "ఆగ్రా, ఉత్తర ప్రదేశ్",
+        gatewayName: "గేట్‌వే ఆఫ్ ఇండియా",
+        gatewayCity: "ముంబై, మహారాష్ట్ర",
+        redfortName: "ఎర్రకోట",
+        redfortCity: "న్యూ ఢిల్లీ, ఢిల్లీ",
+        tirupatiName: "తిరుమల తిరుపతి వేంకటేశ్వర స్వామి ఆలయం",
+        tirupatiCity: "తిరుపతి, ఆంధ్రప్రదేశ్",
+        kashiName: "కాశీ విశ్వనాథ మందిరం",
+        kashiCity: "వారణాసి, ఉత్తర ప్రదేశ్",
+        goldenName: "స్వర్ణ దేవాలయం (హర్మందిర్ సాహిబ్)",
+        goldenCity: "అమృతసర్, పంజాబ్",
+        meenakshiName: "మీనాక్షి సుందరేశ్వర ఆలయం",
+        meenakshiCity: "మదురై, తమిళనాడు",
+        puriName: "శ్రీ జగన్నాథ ఆలయం",
+        puriCity: "పురి, ఒడిషా",
+        kedarnathName: "కేదారనాథ్ ధామ్ ఆలయం",
+        kedarnathCity: "కేదారనాథ్, ఉత్తరాఖండ్",
+        somnathName: "సోమనాథ జ్యోతిర్లింగ ఆలయం",
+        somnathCity: "ప్రభాస్ పటాన్, గుజరాత్",
+        vaishnoName: "వైష్ణో దేవి ఆలయం",
+        vaishnoCity: "కట్రా, జమ్మూ & కాశ్మీర్",
+        siddhivinayakName: "సిద్ధివినాయక ఆలయం",
+        siddhivinayakCity: "ముంబై, మహారాష్ట్ర",
+        ramanathaswamyName: "రామనాథస్వామి ఆలయం",
+        ramanathaswamyCity: "రామేశ్వరం, తమిళనాడు",
+        padmanabhaswamyName: "శ్రీ పద్మనాభస్వామి ఆలయం",
+        padmanabhaswamyCity: "తిరువనంతపురం, కేరళ"
+      }
+    };
+
+    // --- Extended Comprehensive All India Temples & Monuments Dataset ---
+    const DESTINATIONS = [
+      {
+        id: 'tirupati-temple',
+        nameKey: 'tirupatiName',
+        cityKey: 'tirupatiCity',
+        name: 'Tirumala Tirupati Venkateswara Temple',
+        city: 'Tirupati',
+        state: 'Andhra Pradesh',
+        lat: 13.6833,
+        lng: 79.3472,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=800&q=80',
+        rating: 4.95,
+        reviewCount: 245000,
+        capacity: 85000,
+        currentOccupancy: 76500,
+        crowdLevel: 'Overcrowded',
+        densityPercentage: 90,
+        weather: { temp: 28, condition: 'Pleasant Breeze', humidity: 62, icon: '🌤️', rainChance: 15, recommendation: 'Vaikuntam Queue Complex is busy. Book Special Darshan entry.' },
+        waitingTime: { currentQueueMinutes: 120, ticketQueueMinutes: 45, entryQueueMinutes: 60, parkingQueueMinutes: 15, in30Mins: 140, in1Hour: 90 },
+        bestVisitingTime: '03:00 AM - 05:30 AM (Suprabhatam)',
+        ticketPrice: { regular: 300, peak: 500, offPeakDiscount: 20 },
+        parking: { totalSlots: 4500, occupiedSlots: 3900, status: 'Filling Fast' },
+        isFavorite: true
+      },
+      {
+        id: 'kashi-vishwanath',
+        nameKey: 'kashiName',
+        cityKey: 'kashiCity',
+        name: 'Kashi Vishwanath Temple',
+        city: 'Varanasi',
+        state: 'Uttar Pradesh',
+        lat: 25.3109,
+        lng: 83.0107,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+        rating: 4.9,
+        reviewCount: 189000,
+        capacity: 60000,
+        currentOccupancy: 49200,
+        crowdLevel: 'High',
+        densityPercentage: 82,
+        weather: { temp: 30, condition: 'Ganga Ghat Breeze', humidity: 65, icon: '🕉️', rainChance: 10, recommendation: 'Kashi Corridor entrance is smooth. Evening Aarti rush expected at 6 PM.' },
+        waitingTime: { currentQueueMinutes: 45, ticketQueueMinutes: 15, entryQueueMinutes: 25, parkingQueueMinutes: 10, in30Mins: 60, in1Hour: 35 },
+        bestVisitingTime: '04:00 AM - 06:00 AM (Mangala Aarti)',
+        ticketPrice: { regular: 0, peak: 250, offPeakDiscount: 15 },
+        parking: { totalSlots: 2000, occupiedSlots: 1550, status: 'Filling Fast' },
+        isFavorite: true
+      },
+      {
+        id: 'golden-temple',
+        nameKey: 'goldenName',
+        cityKey: 'goldenCity',
+        name: 'Golden Temple (Harmandir Sahib)',
+        city: 'Amritsar',
+        state: 'Punjab',
+        lat: 31.6200,
+        lng: 74.8765,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1514222709107-a180c68d72b4?auto=format&fit=crop&w=800&q=80',
+        rating: 4.98,
+        reviewCount: 210000,
+        capacity: 70000,
+        currentOccupancy: 38500,
+        crowdLevel: 'Moderate',
+        densityPercentage: 55,
+        weather: { temp: 26, condition: 'Clear Sky & Cool', humidity: 50, icon: '✨', rainChance: 5, recommendation: 'Langar hall and Parikrama are peaceful. Perfect time for darshan.' },
+        waitingTime: { currentQueueMinutes: 25, ticketQueueMinutes: 0, entryQueueMinutes: 15, parkingQueueMinutes: 10, in30Mins: 35, in1Hour: 20 },
+        bestVisitingTime: '04:00 AM - 07:00 AM (Palki Sahib)',
+        ticketPrice: { regular: 0, peak: 0, offPeakDiscount: 0 },
+        parking: { totalSlots: 3500, occupiedSlots: 1800, status: 'Available' },
+        isFavorite: true
+      },
+      {
+        id: 'puri-jagannath',
+        nameKey: 'puriName',
+        cityKey: 'puriCity',
+        name: 'Shree Jagannath Temple',
+        city: 'Puri',
+        state: 'Odisha',
+        lat: 19.8135,
+        lng: 85.8312,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1609946782109-5ea6971f9184?auto=format&fit=crop&w=800&q=80',
+        rating: 4.92,
+        reviewCount: 175000,
+        capacity: 65000,
+        currentOccupancy: 53300,
+        crowdLevel: 'High',
+        densityPercentage: 82,
+        weather: { temp: 29, condition: 'Sea Breeze & Mild Sun', humidity: 72, icon: '🚩', rainChance: 15, recommendation: 'Singhadwara (Lion Gate) queue is steady. Mahaprasad available at Ananda Bazar.' },
+        waitingTime: { currentQueueMinutes: 40, ticketQueueMinutes: 15, entryQueueMinutes: 25, parkingQueueMinutes: 10, in30Mins: 55, in1Hour: 30 },
+        bestVisitingTime: '06:00 AM - 08:30 AM (Mangala Alati)',
+        ticketPrice: { regular: 0, peak: 150, offPeakDiscount: 10 },
+        parking: { totalSlots: 2500, occupiedSlots: 1900, status: 'Filling Fast' },
+        isFavorite: true
+      },
+      {
+        id: 'kedarnath-temple',
+        nameKey: 'kedarnathName',
+        cityKey: 'kedarnathCity',
+        name: 'Kedarnath Dham Temple',
+        city: 'Kedarnath',
+        state: 'Uttarakhand',
+        lat: 30.7352,
+        lng: 79.0669,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80',
+        rating: 4.97,
+        reviewCount: 165000,
+        capacity: 25000,
+        currentOccupancy: 22000,
+        crowdLevel: 'High',
+        densityPercentage: 88,
+        weather: { temp: 8, condition: 'Cold & Clear Mountain Air', humidity: 40, icon: '🏔️', rainChance: 20, recommendation: 'Trek route active. Wear warm layers. Helicopter token counters open.' },
+        waitingTime: { currentQueueMinutes: 90, ticketQueueMinutes: 30, entryQueueMinutes: 60, parkingQueueMinutes: 10, in30Mins: 105, in1Hour: 75 },
+        bestVisitingTime: '05:00 AM - 08:00 AM (Morning Aarti)',
+        ticketPrice: { regular: 0, peak: 300, offPeakDiscount: 20 },
+        parking: { totalSlots: 1000, occupiedSlots: 920, status: 'Full at Sonprayag' },
+        isFavorite: true
+      },
+      {
+        id: 'somnath-temple',
+        nameKey: 'somnathName',
+        cityKey: 'somnathCity',
+        name: 'Somnath Jyotirlinga Temple',
+        city: 'Prabhas Patan',
+        state: 'Gujarat',
+        lat: 20.8880,
+        lng: 70.4012,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1596895111956-bf1cf0599ce5?auto=format&fit=crop&w=800&q=80',
+        rating: 4.91,
+        reviewCount: 132000,
+        capacity: 40000,
+        currentOccupancy: 20000,
+        crowdLevel: 'Moderate',
+        densityPercentage: 50,
+        weather: { temp: 28, condition: 'Coastal Wind', humidity: 60, icon: '🌊', rainChance: 5, recommendation: 'Light queue at main Garbhagriha. Sound & Light show at 8 PM.' },
+        waitingTime: { currentQueueMinutes: 20, ticketQueueMinutes: 5, entryQueueMinutes: 15, parkingQueueMinutes: 5, in30Mins: 25, in1Hour: 15 },
+        bestVisitingTime: '07:00 AM - 10:00 AM',
+        ticketPrice: { regular: 0, peak: 100, offPeakDiscount: 10 },
+        parking: { totalSlots: 1800, occupiedSlots: 820, status: 'Available' },
+        isFavorite: false
+      },
+      {
+        id: 'vaishno-devi',
+        nameKey: 'vaishnoName',
+        cityKey: 'vaishnoCity',
+        name: 'Vaishno Devi Temple',
+        city: 'Katra',
+        state: 'Jammu & Kashmir',
+        lat: 33.0308,
+        lng: 74.9490,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+        rating: 4.96,
+        reviewCount: 280000,
+        capacity: 50000,
+        currentOccupancy: 42500,
+        crowdLevel: 'High',
+        densityPercentage: 85,
+        weather: { temp: 18, condition: 'Cool Mountain Breeze', humidity: 52, icon: '⛰️', rainChance: 10, recommendation: 'Bhanwan queue moving steadily. RFID Yatra parcha registration mandatory.' },
+        waitingTime: { currentQueueMinutes: 60, ticketQueueMinutes: 20, entryQueueMinutes: 40, parkingQueueMinutes: 10, in30Mins: 75, in1Hour: 50 },
+        bestVisitingTime: '05:00 AM - 08:00 AM (Atka Aarti)',
+        ticketPrice: { regular: 0, peak: 200, offPeakDiscount: 15 },
+        parking: { totalSlots: 3000, occupiedSlots: 2400, status: 'Filling Fast' },
+        isFavorite: true
+      },
+      {
+        id: 'meenakshi-temple',
+        nameKey: 'meenakshiName',
+        cityKey: 'meenakshiCity',
+        name: 'Meenakshi Amman Temple',
+        city: 'Madurai',
+        state: 'Tamil Nadu',
+        lat: 9.9195,
+        lng: 78.1193,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1609946782109-5ea6971f9184?auto=format&fit=crop&w=800&q=80',
+        rating: 4.88,
+        reviewCount: 142000,
+        capacity: 45000,
+        currentOccupancy: 21600,
+        crowdLevel: 'Moderate',
+        densityPercentage: 48,
+        weather: { temp: 31, condition: 'Warm & Sunny', humidity: 58, icon: '🏛️', rainChance: 10, recommendation: 'East Tower gate has minimal queue. Footwear counter fast-tracked.' },
+        waitingTime: { currentQueueMinutes: 20, ticketQueueMinutes: 10, entryQueueMinutes: 10, parkingQueueMinutes: 5, in30Mins: 25, in1Hour: 15 },
+        bestVisitingTime: '06:00 AM - 09:00 AM',
+        ticketPrice: { regular: 50, peak: 100, offPeakDiscount: 10 },
+        parking: { totalSlots: 1800, occupiedSlots: 850, status: 'Available' },
+        isFavorite: false
+      },
+      {
+        id: 'siddhivinayak-temple',
+        nameKey: 'siddhivinayakName',
+        cityKey: 'siddhivinayakCity',
+        name: 'Siddhivinayak Temple',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        lat: 19.0169,
+        lng: 72.8304,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=800&q=80',
+        rating: 4.85,
+        reviewCount: 168000,
+        capacity: 40000,
+        currentOccupancy: 31200,
+        crowdLevel: 'High',
+        densityPercentage: 78,
+        weather: { temp: 29, condition: 'Humid & Breezy', humidity: 75, icon: '🛕', rainChance: 20, recommendation: 'Tuesday rush expected. Online VIP booking recommended.' },
+        waitingTime: { currentQueueMinutes: 50, ticketQueueMinutes: 15, entryQueueMinutes: 35, parkingQueueMinutes: 15, in30Mins: 65, in1Hour: 40 },
+        bestVisitingTime: '05:30 AM - 07:00 AM (Kakad Aarti)',
+        ticketPrice: { regular: 0, peak: 100, offPeakDiscount: 10 },
+        parking: { totalSlots: 800, occupiedSlots: 740, status: 'Full' },
+        isFavorite: false
+      },
+      {
+        id: 'ramanathaswamy-temple',
+        nameKey: 'ramanathaswamyName',
+        cityKey: 'ramanathaswamyCity',
+        name: 'Ramanathaswamy Temple',
+        city: 'Rameswaram',
+        state: 'Tamil Nadu',
+        lat: 9.2881,
+        lng: 79.3174,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=800&q=80',
+        rating: 4.90,
+        reviewCount: 115000,
+        capacity: 35000,
+        currentOccupancy: 17500,
+        crowdLevel: 'Moderate',
+        densityPercentage: 50,
+        weather: { temp: 30, condition: 'Coastal Sea Breeze', humidity: 70, icon: '🌊', rainChance: 15, recommendation: '22 Holy Teerthams bathing complex active. 1000-pillar corridor open.' },
+        waitingTime: { currentQueueMinutes: 25, ticketQueueMinutes: 5, entryQueueMinutes: 20, parkingQueueMinutes: 5, in30Mins: 30, in1Hour: 20 },
+        bestVisitingTime: '05:00 AM - 08:00 AM (Spatika Linga Deeparadhana)',
+        ticketPrice: { regular: 50, peak: 100, offPeakDiscount: 10 },
+        parking: { totalSlots: 1200, occupiedSlots: 550, status: 'Available' },
+        isFavorite: false
+      },
+      {
+        id: 'padmanabhaswamy-temple',
+        nameKey: 'padmanabhaswamyName',
+        cityKey: 'padmanabhaswamyCity',
+        name: 'Shree Padmanabhaswamy Temple',
+        city: 'Thiruvananthapuram',
+        state: 'Kerala',
+        lat: 8.4828,
+        lng: 76.9436,
+        category: 'Sacred Temples',
+        image: 'https://images.unsplash.com/photo-1609946782109-5ea6971f9184?auto=format&fit=crop&w=800&q=80',
+        rating: 4.94,
+        reviewCount: 155000,
+        capacity: 30000,
+        currentOccupancy: 19500,
+        crowdLevel: 'Moderate',
+        densityPercentage: 65,
+        weather: { temp: 28, condition: 'Tropical Breeze', humidity: 78, icon: '🪔', rainChance: 20, recommendation: 'Traditional dhoti dress code enforced. East counter moving fast.' },
+        waitingTime: { currentQueueMinutes: 30, ticketQueueMinutes: 10, entryQueueMinutes: 20, parkingQueueMinutes: 5, in30Mins: 40, in1Hour: 25 },
+        bestVisitingTime: '03:30 AM - 05:00 AM (Nirmalya Darshanam)',
+        ticketPrice: { regular: 0, peak: 150, offPeakDiscount: 10 },
+        parking: { totalSlots: 1000, occupiedSlots: 620, status: 'Available' },
+        isFavorite: true
+      },
+      {
+        id: 'taj-mahal',
+        nameKey: 'tajName',
+        cityKey: 'tajCity',
+        name: 'Taj Mahal',
+        city: 'Agra',
+        state: 'Uttar Pradesh',
+        lat: 27.1751,
+        lng: 78.0421,
+        category: 'Heritage & Monuments',
+        image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80',
+        rating: 4.9,
+        reviewCount: 124500,
+        capacity: 25000,
+        currentOccupancy: 18750,
+        crowdLevel: 'High',
+        densityPercentage: 75,
+        weather: { temp: 31, condition: 'Sunny & Pleasant', humidity: 55, icon: '☀️', rainChance: 10, recommendation: 'Ideal time for photography. Drink water.' },
+        waitingTime: { currentQueueMinutes: 35, ticketQueueMinutes: 15, entryQueueMinutes: 20, parkingQueueMinutes: 10, in30Mins: 45, in1Hour: 25 },
+        bestVisitingTime: '06:00 AM - 08:30 AM (Sunrise)',
+        ticketPrice: { regular: 50, peak: 75, offPeakDiscount: 20 },
+        parking: { totalSlots: 1200, occupiedSlots: 1050, status: 'Filling Fast' },
+        isFavorite: true
+      },
+      {
+        id: 'gateway-of-india',
+        nameKey: 'gatewayName',
+        cityKey: 'gatewayCity',
+        name: 'Gateway of India',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        lat: 18.922,
+        lng: 72.8347,
+        category: 'City & Coast',
+        image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=800&q=80',
+        rating: 4.7,
+        reviewCount: 98200,
+        capacity: 15000,
+        currentOccupancy: 13800,
+        crowdLevel: 'Overcrowded',
+        densityPercentage: 92,
+        weather: { temp: 29, condition: 'Humid & Breezy', humidity: 78, icon: '🌊', rainChance: 25, recommendation: 'High sea breeze. Expect heavy weekend crowds.' },
+        waitingTime: { currentQueueMinutes: 50, ticketQueueMinutes: 25, entryQueueMinutes: 25, parkingQueueMinutes: 20, in30Mins: 60, in1Hour: 30 },
+        bestVisitingTime: '04:30 PM - 06:30 PM (Sunset)',
+        ticketPrice: { regular: 0, peak: 0, offPeakDiscount: 0 },
+        parking: { totalSlots: 600, occupiedSlots: 590, status: 'Full' },
+        isFavorite: false
+      },
+      {
+        id: 'red-fort',
+        nameKey: 'redfortName',
+        cityKey: 'redfortCity',
+        name: 'Red Fort (Lal Qila)',
+        city: 'New Delhi',
+        state: 'Delhi',
+        lat: 28.6562,
+        lng: 77.241,
+        category: 'Heritage & Monuments',
+        image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80',
+        rating: 4.6,
+        reviewCount: 84100,
+        capacity: 20000,
+        currentOccupancy: 8400,
+        crowdLevel: 'Moderate',
+        densityPercentage: 42,
+        weather: { temp: 32, condition: 'Clear Sky', humidity: 45, icon: '🌤️', rainChance: 5, recommendation: 'Great time to visit. Light queue at counter.' },
+        waitingTime: { currentQueueMinutes: 12, ticketQueueMinutes: 5, entryQueueMinutes: 7, parkingQueueMinutes: 5, in30Mins: 18, in1Hour: 25 },
+        bestVisitingTime: '09:00 AM - 11:30 AM',
+        ticketPrice: { regular: 35, peak: 50, offPeakDiscount: 15 },
+        parking: { totalSlots: 1500, occupiedSlots: 620, status: 'Available' },
+        isFavorite: true
+      }
+    ];
+
+    // --- Leaflet Map Subcomponent ---
+    function LeafletMap({ dest, allDestinations, onSelect }) {
+      const mapRef = useRef(null);
+      const mapInstance = useRef(null);
+
+      useEffect(() => {
+        if (!mapRef.current || typeof L === 'undefined') return;
+
+        if (mapInstance.current) {
+          mapInstance.current.remove();
+        }
+
+        const lat = dest ? dest.lat : 13.6833;
+        const lng = dest ? dest.lng : 79.3472;
+
+        const map = L.map(mapRef.current, {
+          zoomControl: true,
+          scrollWheelZoom: true,
+          doubleClickZoom: true
+        }).setView([lat, lng], 6);
+        mapInstance.current = map;
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        allDestinations.forEach(item => {
+          const color = item.densityPercentage > 85 ? '#f43f5e' : item.densityPercentage > 50 ? '#f59e0b' : '#10b981';
+          const marker = L.marker([item.lat, item.lng]).addTo(map);
+          marker.bindPopup(`<b>${item.name}</b><br/>Density: ${item.crowdLevel} (${item.densityPercentage}%)`);
+
+          if (onSelect) marker.on('click', () => onSelect(item));
+
+          L.circle([item.lat, item.lng], {
+            color: color,
+            fillColor: color,
+            fillOpacity: 0.35,
+            radius: 25000
+          }).addTo(map);
+        });
+
+        setTimeout(() => {
+          if (mapInstance.current) {
+            mapInstance.current.invalidateSize();
+          }
+        }, 200);
+
+      }, [dest, allDestinations]);
+
+      return <div ref={mapRef} className="w-full h-full rounded-2xl border border-slate-800 overflow-hidden" />;
+    }
+
+    // --- Google Maps Component ---
+    function InteractiveMap({ dest, allDestinations, onSelect }) {
+      const [mapMode, setMapMode] = useState('google');
+
+      const placeName = dest ? dest.name + ' ' + dest.city : 'Tirumala Tirupati Temple';
+      const encodedQuery = encodeURIComponent(placeName);
+      const googleEmbedUrl = `https://maps.google.com/maps?q=${encodedQuery}&t=m&z=14&output=embed&iwloc=near`;
+
+      return (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center space-x-2">
+              <h4 className="text-sm font-bold text-white flex items-center space-x-1">
+                <span>🗺️ Live Google Maps Navigation: <strong>{dest ? dest.name : 'Tirumala Tirupati Temple'}</strong></span>
+              </h4>
+              <div className="flex bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                <button
+                  onClick={() => setMapMode('google')}
+                  className={`px-2.5 py-0.5 rounded font-bold transition ${mapMode === 'google' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400'}`}
+                >
+                  Google Maps
+                </button>
+                <button
+                  onClick={() => setMapMode('leaflet')}
+                  className={`px-2.5 py-0.5 rounded font-bold transition ${mapMode === 'leaflet' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400'}`}
+                >
+                  Pan-India Heatmap
+                </button>
+              </div>
+            </div>
+
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs rounded-xl shadow-lg border border-cyan-400/40 flex items-center space-x-1 shrink-0 active:scale-95"
+            >
+              <span>Open Google Maps App ↗</span>
+            </a>
+          </div>
+
+          <div className="w-full h-80 rounded-2xl border border-slate-800 shadow-xl overflow-hidden bg-slate-900 relative">
+            {mapMode === 'google' ? (
+              <iframe
+                title="Google Maps"
+                width="100%"
+                height="100%"
+                style={{ border: 0, borderRadius: '1rem' }}
+                loading="lazy"
+                allowFullScreen
+                src={googleEmbedUrl}
+              />
+            ) : (
+              <LeafletMap dest={dest} allDestinations={allDestinations} onSelect={onSelect} />
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- Main App Component ---
+    function App() {
+      const [role, setRole] = useState('tourist'); // 'tourist' | 'admin' | 'government'
+      const [activeTab, setActiveTab] = useState('destinations');
+      const [selectedCategory, setSelectedCategory] = useState('All Places');
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [lang, setLang] = useState('en'); // 'en' | 'hi' | 'te'
+      const [highContrast, setHighContrast] = useState(false);
+      const [audioGuidance, setAudioGuidance] = useState(false);
+      const [destinations, setDestinations] = useState(DESTINATIONS);
+      const [selectedDest, setSelectedDest] = useState(DESTINATIONS[0]);
+      const [ecoPoints, setEcoPoints] = useState(580);
+      const [sosAlerts, setSosAlerts] = useState([
+        { id: 1, title: 'High Density Warning at Tirumala Queue Complex 2', severity: 'critical', time: '5m ago' }
+      ]);
+      const [chatOpen, setChatOpen] = useState(false);
+      const [chatInput, setChatInput] = useState('');
+      const [chatMsgs, setChatMsgs] = useState([
+        { sender: 'bot', textKey: 'botGreeting' }
+      ]);
+
+      const t = (key) => {
+        const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+        return dict[key] || TRANSLATIONS.en[key] || key;
+      };
+
+      const speak = (txt) => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(txt);
+          if (lang === 'hi') u.lang = 'hi-IN';
+          else if (lang === 'te') u.lang = 'te-IN';
+          else u.lang = 'en-US';
+          window.speechSynthesis.speak(u);
+        }
+      };
+
+      const triggerSos = () => {
+        const newAlert = { id: Date.now(), title: 'Manual SOS Request Triggered', severity: 'critical', time: 'Just now' };
+        setSosAlerts([newAlert, ...sosAlerts]);
+        if (audioGuidance) speak('Emergency SOS triggered. Help requested.');
+        alert('🚨 EMERGENCY SOS TRIGGERED!\n\nLocation: Current GPS Position\nDispatched Tourist Police & First Aid Unit');
+      };
+
+      const handleSendChat = (q) => {
+        const query = q || chatInput;
+        if (!query.trim()) return;
+        const newMsgs = [...chatMsgs, { sender: 'user', text: query }];
+        setChatMsgs(newMsgs);
+        if (!q) setChatInput('');
+
+        setTimeout(() => {
+          let reply = 'Tirumala Tirupati darshan wait time is currently 120 Mins. Optimal slots: 03:00 AM - 05:30 AM (Suprabhatam).';
+          if (query.toLowerCase().includes('kashi') || query.toLowerCase().includes('varanasi')) reply = 'Kashi Vishwanath Corridor queue is 45 Mins. Evening Ganga Aarti starts at 06:00 PM.';
+          if (query.toLowerCase().includes('golden') || query.toLowerCase().includes('amritsar')) reply = 'Golden Temple Harmandir Sahib darshan queue is 25 Mins. Langar is open 24/7.';
+          if (query.toLowerCase().includes('kedarnath')) reply = 'Kedarnath trek route is active. Darshan queue is 90 Mins. Temperature is 8°C.';
+          if (query.toLowerCase().includes('puri') || query.toLowerCase().includes('jagannath')) reply = 'Jagannath Puri Lion Gate queue is 40 Mins. Mahaprasad available at Ananda Bazar.';
+          if (query.toLowerCase().includes('vaishno')) reply = 'Vaishno Devi Bhawan queue is 60 Mins. RFID Yatra Parcha registration is active at Katra.';
+          if (query.toLowerCase().includes('taj')) reply = 'Taj Mahal crowd is currently at 75% (High). Optimal visit time is 06:00 AM - 08:30 AM (Sunrise). You save 20% on tickets!';
+          if (query.toLowerCase().includes('sos') || query.toLowerCase().includes('emergency')) reply = '🚨 Emergency Helpline: 112 / 1363. First Aid & Police Units dispatched.';
+          setChatMsgs([...newMsgs, { sender: 'bot', text: reply }]);
+          speak(reply);
+        }, 500);
+      };
+
+      const selectNavTab = (tab) => {
+        setActiveTab(tab);
+        setMenuOpen(false);
+      };
+
+      const switchRole = (newRole, defaultTab) => {
+        setRole(newRole);
+        setActiveTab(defaultTab);
+        setMenuOpen(false);
+      };
+
+      const filteredDestinations = selectedCategory === 'All Places' ? destinations : destinations.filter(d => d.category === selectedCategory);
+
+      return (
+        <div className={`min-h-screen flex flex-col ${highContrast ? 'high-contrast' : ''}`}>
+          {/* Header Bar with TOP MENU BAR TOGGLE */}
+          <header className="sticky top-0 z-50 w-full glass-panel border-b border-slate-800/80 px-4 sm:px-8 py-3">
+            <div className="flex items-center justify-between gap-3">
+              {/* Brand Title */}
+              <div className="flex items-center space-x-3 shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white font-bold shadow-lg shadow-cyan-500/30 text-lg shrink-0">
+                  🛕
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <h1 className="text-base sm:text-lg font-bold text-white tracking-tight leading-none">{t('title')}</h1>
+                    <span className="px-2 py-0.5 text-[9px] font-extrabold uppercase bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 rounded-full">
+                      {t('sihBadge')}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 hidden sm:block">{t('subtitle')}</p>
+                </div>
+              </div>
+
+              {/* Portal Role Switcher Buttons */}
+              <div className="hidden lg:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                <button
+                  onClick={() => switchRole('tourist', 'destinations')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${role === 'tourist' ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                >
+                  {t('touristPortal')}
+                </button>
+                <button
+                  onClick={() => switchRole('admin', 'overview')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${role === 'admin' ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                >
+                  {t('adminPortal')}
+                </button>
+                <button
+                  onClick={() => switchRole('government', 'stats')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${role === 'government' ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                >
+                  {t('govPortal')}
+                </button>
+              </div>
+
+              {/* Right Side Header Items: Language Dropdown + SOS + TOP MENU BAR BUTTON */}
+              <div className="flex items-center space-x-2 shrink-0">
+                {/* Language Dropdown */}
+                <div className="relative flex items-center bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 shadow-sm">
+                  <span className="text-xs mr-1 text-slate-400">🌐</span>
+                  <select
+                    value={lang}
+                    onChange={(e) => setLang(e.target.value)}
+                    className="bg-transparent text-slate-100 font-bold text-xs focus:outline-none cursor-pointer pr-1"
+                    aria-label="Select Language"
+                  >
+                    <option value="en" className="bg-slate-900 text-white">English</option>
+                    <option value="hi" className="bg-slate-900 text-white">हिंदी (Hindi)</option>
+                    <option value="te" className="bg-slate-900 text-white">తెలుగు (Telugu)</option>
+                  </select>
+                </div>
+
+                {/* Emergency SOS Button */}
+                <button
+                  onClick={triggerSos}
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white text-xs font-bold shadow-lg shadow-rose-600/30 shrink-0 hover:scale-105 transition-transform"
+                >
+                  {t('sos')}
+                </button>
+
+                {/* TOP MENU BAR TOGGLE BUTTON */}
+                <button
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs border border-cyan-400/40 shadow-lg shrink-0 transition-transform active:scale-95"
+                  aria-label="Toggle Menu Bar"
+                >
+                  <span className="text-base leading-none">{menuOpen ? '✕' : '☰'}</span>
+                  <span className="font-bold text-xs">Menu Bar</span>
+                </button>
+              </div>
+            </div>
+
+            {/* EXPANDABLE SLEEK TOP MENU BAR OVERLAY */}
+            {menuOpen && (
+              <div className="mt-3 pt-3 border-t border-slate-800/90 space-y-4 animate-fadeIn">
+                {/* Role Switcher Chips */}
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Select Active Portal Module
+                  </span>
+                  <div className="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800 max-w-lg">
+                    <button
+                      onClick={() => switchRole('tourist', 'destinations')}
+                      className={`py-1.5 text-xs font-bold rounded-lg text-center transition ${role === 'tourist' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                    >
+                      {t('touristPortal')}
+                    </button>
+                    <button
+                      onClick={() => switchRole('admin', 'overview')}
+                      className={`py-1.5 text-xs font-bold rounded-lg text-center transition ${role === 'admin' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                    >
+                      {t('adminPortal')}
+                    </button>
+                    <button
+                      onClick={() => switchRole('government', 'stats')}
+                      className={`py-1.5 text-xs font-bold rounded-lg text-center transition ${role === 'government' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                    >
+                      {t('govPortal')}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick Feature Navigation Buttons */}
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block mb-1.5">
+                    {role === 'tourist' ? t('touristNav') : role === 'admin' ? t('adminNav') : t('govNav')}
+                  </span>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs font-semibold">
+                    {role === 'tourist' && (
+                      <>
+                        <button onClick={() => selectNavTab('destinations')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'destinations' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('exploreCrowd')}</button>
+                        <button onClick={() => selectNavTab('route')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'route' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('smartRoute')}</button>
+                        <button onClick={() => selectNavTab('nearby')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'nearby' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('nearbyServices')}</button>
+                        <button onClick={() => selectNavTab('eco')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'eco' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('ecoRewards')} ({ecoPoints} Pts)</button>
+                        <button onClick={() => selectNavTab('digital-twin')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'digital-twin' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('digitalTwin')}</button>
+                        <button onClick={() => selectNavTab('vision-ai')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'vision-ai' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('computerVision')}</button>
+                      </>
+                    )}
+
+                    {role === 'admin' && (
+                      <>
+                        <button onClick={() => selectNavTab('overview')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'overview' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('operationalDash')}</button>
+                        <button onClick={() => selectNavTab('heatmap')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'heatmap' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('liveHeatmap')}</button>
+                        <button onClick={() => selectNavTab('risk')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'risk' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('riskDetector')}</button>
+                        <button onClick={() => selectNavTab('pricing')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'pricing' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('dynamicPricing')}</button>
+                        <button onClick={() => selectNavTab('digital-twin')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'digital-twin' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('digitalTwinControl')}</button>
+                      </>
+                    )}
+
+                    {role === 'government' && (
+                      <>
+                        <button onClick={() => selectNavTab('stats')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'stats' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('stateStats')}</button>
+                        <button onClick={() => selectNavTab('forecasting')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'forecasting' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('mlForecasting')}</button>
+                        <button onClick={() => selectNavTab('xai')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'xai' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('xaiPanel')}</button>
+                        <button onClick={() => selectNavTab('sustainability')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'sustainability' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('sustainability')}</button>
+                        <button onClick={() => selectNavTab('festivals')} className={`px-3 py-2 rounded-xl text-left border ${activeTab === 'festivals' ? 'bg-cyan-600 text-white border-cyan-400 shadow-md font-bold' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800'}`}>{t('festivalPredictor')}</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Accessibility Toggle */}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+                  <button
+                    onClick={() => setHighContrast(!highContrast)}
+                    className={`px-4 py-1.5 rounded-lg border text-xs font-bold ${highContrast ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500' : 'bg-slate-900 text-slate-400 border-slate-800'}`}
+                  >
+                    👁️ {t('highContrast')}: {highContrast ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* Main Layout Body — FULL SCREEN WIDTH WITHOUT FIXED SIDEBAR */}
+          <div className="flex-1 flex flex-col">
+            {/* Quick Horizontal Tab Bar */}
+            <div className="bg-slate-900/90 border-b border-slate-800/80 px-4 sm:px-8 py-2 overflow-x-auto">
+              <div className="flex items-center space-x-2 text-xs font-semibold max-w-7xl mx-auto">
+                {role === 'tourist' && (
+                  <>
+                    <button onClick={() => selectNavTab('destinations')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'destinations' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('exploreCrowd')}</button>
+                    <button onClick={() => selectNavTab('route')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'route' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('smartRoute')}</button>
+                    <button onClick={() => selectNavTab('nearby')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'nearby' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('nearbyServices')}</button>
+                    <button onClick={() => selectNavTab('eco')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'eco' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('ecoRewards')} ({ecoPoints} Pts)</button>
+                    <button onClick={() => selectNavTab('digital-twin')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'digital-twin' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('digitalTwin')}</button>
+                    <button onClick={() => selectNavTab('vision-ai')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'vision-ai' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('computerVision')}</button>
+                  </>
+                )}
+
+                {role === 'admin' && (
+                  <>
+                    <button onClick={() => selectNavTab('overview')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'overview' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('operationalDash')}</button>
+                    <button onClick={() => selectNavTab('heatmap')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'heatmap' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('liveHeatmap')}</button>
+                    <button onClick={() => selectNavTab('risk')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'risk' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('riskDetector')}</button>
+                    <button onClick={() => selectNavTab('pricing')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'pricing' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('dynamicPricing')}</button>
+                    <button onClick={() => selectNavTab('digital-twin')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'digital-twin' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('digitalTwinControl')}</button>
+                  </>
+                )}
+
+                {role === 'government' && (
+                  <>
+                    <button onClick={() => selectNavTab('stats')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'stats' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('stateStats')}</button>
+                    <button onClick={() => selectNavTab('forecasting')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'forecasting' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('mlForecasting')}</button>
+                    <button onClick={() => selectNavTab('xai')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'xai' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('xaiPanel')}</button>
+                    <button onClick={() => selectNavTab('sustainability')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'sustainability' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('sustainability')}</button>
+                    <button onClick={() => selectNavTab('festivals')} className={`px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${activeTab === 'festivals' ? 'bg-cyan-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>{t('festivalPredictor')}</button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Main Content Area */}
+            <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+              {/* TOURIST VIEW */}
+              {role === 'tourist' && activeTab === 'destinations' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-bold text-white">{t('liveExplorerTitle')}</h2>
+                      <p className="text-xs text-slate-400">{t('liveExplorerDesc')}</p>
+                    </div>
+                    <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full text-xs font-bold">
+                      {t('liveIotStream')}
+                    </span>
+                  </div>
+
+                  {/* Category Filter Chips */}
+                  <div className="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
+                    {['All Places', 'Sacred Temples', 'Heritage & Monuments', 'City & Coast'].map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${selectedCategory === cat ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}`}
+                      >
+                        {cat === 'All Places' ? t('allCategory') : cat === 'Sacred Temples' ? t('templeCategory') : cat === 'Heritage & Monuments' ? t('heritageCategory') : t('coastalCategory')}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* INTERACTIVE MAP INTEGRATION */}
+                  <div className="glass-panel p-5 rounded-2xl border border-slate-800">
+                    <InteractiveMap dest={selectedDest} allDestinations={filteredDestinations} onSelect={setSelectedDest} />
+                  </div>
+
+                  {/* Destination Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredDestinations.map(dest => (
+                      <div key={dest.id} onClick={() => setSelectedDest(dest)} className={`glass-card p-4 rounded-2xl cursor-pointer border ${selectedDest.id === dest.id ? 'border-cyan-500 glow-cyan' : 'border-slate-800'}`}>
+                        <div className="flex flex-col sm:flex-row gap-4">
+                          <img src={dest.image} alt={dest.name} className="w-full sm:w-32 h-32 object-cover rounded-xl shrink-0" />
+                          <div className="flex-1 space-y-1.5">
+                            <div className="flex items-start justify-between">
+                              <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{t(dest.nameKey)}</h3>
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${dest.densityPercentage > 85 ? 'bg-rose-500/20 text-rose-400 border-rose-500' : dest.densityPercentage > 50 ? 'bg-amber-500/20 text-amber-400 border-amber-500' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500'}`}>
+                                {dest.crowdLevel} ({dest.densityPercentage}%)
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400">{t(dest.cityKey)}</p>
+                            <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                              <div className={`h-full ${dest.densityPercentage > 85 ? 'bg-rose-500' : dest.densityPercentage > 50 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${dest.densityPercentage}%` }} />
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-slate-300 pt-1">
+                              <span>Queue: <strong>{dest.waitingTime.currentQueueMinutes}m</strong></span>
+                              <span>Weather: <strong>{dest.weather.temp}°C {dest.weather.icon}</strong></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Selected Insights */}
+                  <div className="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 className="text-base font-bold text-white">AI Insights & Darshan Queue Prediction: {t(selectedDest.nameKey)}</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-xs">
+                      <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                        <span className="text-slate-400 block">{t('currentWait')}</span>
+                        <strong className="text-lg text-cyan-400 font-bold">{selectedDest.waitingTime.currentQueueMinutes} Mins</strong>
+                      </div>
+                      <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                        <span className="text-slate-400 block">{t('in30Mins')}</span>
+                        <strong className="text-lg text-amber-400 font-bold">{selectedDest.waitingTime.in30Mins} Mins</strong>
+                      </div>
+                      <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                        <span className="text-slate-400 block">{t('in1Hour')}</span>
+                        <strong className="text-lg text-emerald-400 font-bold">{selectedDest.waitingTime.in1Hour} Mins</strong>
+                      </div>
+                    </div>
+                    <button onClick={() => { setEcoPoints(ecoPoints + 50); alert(`Booked VIP Pass Slot!\nSaved 20% + Earned 50 Eco Points.`); }} className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-xs shadow-lg">
+                      {t('bookOffPeak')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ROUTE PLANNER */}
+              {role === 'tourist' && activeTab === 'route' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl space-y-2">
+                    <h2 className="text-xl font-bold text-white">{t('smartRoute')}</h2>
+                    <p className="text-xs text-slate-400">Comparing fastest, least crowded bypass, and wheelchair accessible paths</p>
+                  </div>
+
+                  <div className="glass-panel p-5 rounded-2xl border border-slate-800">
+                    <InteractiveMap dest={selectedDest} allDestinations={destinations} onSelect={setSelectedDest} />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="glass-card p-4 rounded-xl border border-emerald-500/50 bg-emerald-950/20">
+                      <span className="text-[10px] uppercase font-bold text-emerald-400">AI Recommended</span>
+                      <h4 className="text-base font-bold text-white">Least Crowded Temple Bypass Route</h4>
+                      <p className="text-xs text-slate-300 mt-1">Time: <strong>3h 05m</strong> | Congestion: <strong className="text-emerald-400">Low (28%)</strong> | Toll: ₹320</p>
+                      <button onClick={() => alert('GPS Navigation started for Least Crowded Route')} className="mt-3 w-full py-2 bg-emerald-600 text-white font-bold text-xs rounded-lg">Start Navigation</button>
+                    </div>
+
+                    <div className="glass-card p-4 rounded-xl border border-slate-800">
+                      <span className="text-[10px] uppercase font-bold text-amber-400">Fastest Highway</span>
+                      <h4 className="text-base font-bold text-white">Yamuna Expressway</h4>
+                      <p className="text-xs text-slate-300 mt-1">Time: <strong>2h 45m</strong> | Congestion: <strong className="text-amber-400">High (78%)</strong> | Toll: ₹450</p>
+                      <button onClick={() => alert('GPS Navigation started for Yamuna Expressway')} className="mt-3 w-full py-2 bg-slate-800 text-slate-200 font-bold text-xs rounded-lg">Select Route</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ADMIN HEATMAP VIEW */}
+              {role === 'admin' && activeTab === 'heatmap' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                      <h2 className="text-xl font-bold text-white">Interactive Live Crowd Heatmap</h2>
+                      <p className="text-xs text-slate-400">Color-coded density rings and CCTV camera nodes</p>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel p-5 rounded-2xl border border-slate-800">
+                    <InteractiveMap dest={selectedDest} allDestinations={destinations} onSelect={setSelectedDest} />
+                  </div>
+                </div>
+              )}
+
+              {/* DIGITAL TWIN 3D VIEW */}
+              {activeTab === 'digital-twin' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                      <h2 className="text-xl font-bold text-white">🛰️ 3D Digital Twin Live Site Simulation</h2>
+                      <p className="text-xs text-slate-400">Real-time animated visitor particles, gate flow vectors, and bottleneck alerts</p>
+                    </div>
+                    <span className="px-3 py-1 bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 rounded-full text-xs font-mono font-bold">
+                      60 FPS Rendering
+                    </span>
+                  </div>
+
+                  <DigitalTwinCanvas placeName={t(selectedDest.nameKey)} />
+                </div>
+              )}
+
+              {/* ADMIN OVERVIEW */}
+              {role === 'admin' && activeTab === 'overview' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                      <h2 className="text-xl font-bold text-white">{t('operationalDash')}</h2>
+                      <p className="text-xs text-slate-400">Real-time operational KPIs, visitor movement, and emergency alerts</p>
+                    </div>
+                    <button onClick={triggerSos} className="px-4 py-2 bg-rose-600 text-white font-bold text-xs rounded-xl shadow-lg">Broadcast Evacuation</button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="glass-card p-4 rounded-xl"><span className="text-xs text-slate-400 block">{t('visitorsToday')}</span><strong className="text-2xl text-white font-bold">489,450</strong></div>
+                    <div className="glass-card p-4 rounded-xl"><span className="text-xs text-slate-400 block">{t('peakWindow')}</span><strong className="text-lg text-amber-400 font-bold">04:00 AM - 07:00 AM</strong></div>
+                    <div className="glass-card p-4 rounded-xl"><span className="text-xs text-slate-400 block">{t('avgOccupancy')}</span><strong className="text-2xl text-cyan-400 font-bold">84.6%</strong></div>
+                    <div className="glass-card p-4 rounded-xl"><span className="text-xs text-slate-400 block">{t('dailyRevenue')}</span><strong className="text-2xl text-emerald-400 font-bold">₹1.84 Crores</strong></div>
+                  </div>
+                </div>
+              )}
+
+              {/* GOV STATS */}
+              {role === 'government' && activeTab === 'stats' && (
+                <div className="space-y-6">
+                  <div className="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-bold text-white">{t('stateStats')}</h2>
+                      <p className="text-xs text-slate-400">National visitor volume distribution and exportable reports</p>
+                    </div>
+                    <button onClick={() => alert('Downloaded Pan_India_Tourist_Report_2026.pdf')} className="px-4 py-2 bg-cyan-600 text-white font-bold text-xs rounded-xl">{t('downloadReport')}</button>
+                  </div>
+
+                  <div className="glass-panel p-5 rounded-2xl space-y-3">
+                    <h3 className="text-sm font-bold text-white">State Tourist & Pilgrimage Summary</h3>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800"><span className="text-white font-bold">Andhra Pradesh (Tirupati)</span><span className="text-cyan-400 font-mono">76,500 Pilgrims Today (+22.4%)</span></div>
+                      <div className="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800"><span className="text-white font-bold">Uttar Pradesh (Kashi & Agra)</span><span className="text-cyan-400 font-mono">67,950 Visitors Today (+19.1%)</span></div>
+                      <div className="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800"><span className="text-white font-bold">Punjab (Amritsar Golden Temple)</span><span className="text-cyan-400 font-mono">38,500 Visitors Today (+11.8%)</span></div>
+                      <div className="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800"><span className="text-white font-bold">Odisha (Puri Jagannath)</span><span className="text-cyan-400 font-mono">53,300 Pilgrims Today (+16.5%)</span></div>
+                      <div className="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800"><span className="text-white font-bold">Jammu & Kashmir (Vaishno Devi)</span><span className="text-cyan-400 font-mono">42,500 Pilgrims Today (+14.0%)</span></div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {/* Floating AI Chatbot Button */}
+          <button onClick={() => setChatOpen(!chatOpen)} className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-xs shadow-2xl flex items-center space-x-2">
+            <span>{t('aiAssistant')}</span>
+          </button>
+
+          {/* Chat Window Modal */}
+          {chatOpen && (
+            <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-80 sm:w-96 glass-panel rounded-2xl border border-slate-700 shadow-2xl p-4 flex flex-col h-96">
+              <div className="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
+                <span className="text-xs font-bold text-white">YatraDrishti AI Assistant</span>
+                <button onClick={() => setChatOpen(false)} className="text-slate-400 text-xs font-bold">✕</button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-2 text-xs">
+                {chatMsgs.map((m, i) => (
+                  <div key={i} className={`p-2.5 rounded-xl ${m.sender === 'user' ? 'bg-cyan-600 text-white ml-auto max-w-[80%]' : 'bg-slate-900 text-slate-200 mr-auto max-w-[85%] border border-slate-800'}`}>
+                    {m.textKey ? t(m.textKey) : m.text}
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex space-x-2 pt-2 border-t border-slate-800">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
+                  placeholder="Ask a question..."
+                  className="flex-1 bg-slate-900 text-white text-xs px-3 py-2 rounded-xl border border-slate-700"
+                />
+                <button onClick={() => handleSendChat()} className="px-3 py-2 bg-cyan-600 text-white text-xs font-bold rounded-xl">Send</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- HTML5 Digital Twin Canvas Component ---
+    function DigitalTwinCanvas({ placeName }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let frameId;
+
+        let particles = [];
+        for (let i = 0; i < 150; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: (Math.random() - 0.5) * 1.5,
+            color: Math.random() > 0.3 ? '#0284c7' : '#10b981'
+          });
+        }
+
+        const render = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < canvas.width; x += 40) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+          }
+          for (let y = 0; y < canvas.height; y += 40) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+          }
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.fillRect(canvas.width/2 - 100, canvas.height/2 - 70, 200, 140);
+          ctx.strokeRect(canvas.width/2 - 100, canvas.height/2 - 70, 200, 140);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px Outfit, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(placeName, canvas.width/2, canvas.height/2);
+
+          particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 10 || p.x > canvas.width - 10) p.vx *= -1;
+            if (p.y < 10 || p.y > canvas.height - 10) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+          });
+
+          frameId = requestAnimationFrame(render);
+        };
+
+        render();
+        return () => cancelAnimationFrame(frameId);
+      }, [placeName]);
+
+      return (
+        <div className="glass-panel p-4 rounded-2xl border border-slate-800">
+          <canvas ref={canvasRef} width={650} height={350} className="w-full h-[350px] rounded-xl bg-slate-950 border border-slate-800" />
+        </div>
+      );
+    }
+
+    // Render App to DOM
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
